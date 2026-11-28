@@ -2,13 +2,12 @@ package com.example.studytracker
 
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,15 +15,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,13 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studytracker.ui.theme.StudyTrackerTheme
-
-
-lateinit var verticalArrangement: Arrangement.HorizontalOrVertical
 
 data class Topic(val title: String, val isDone: Boolean, val description: String)
 class MainActivity : ComponentActivity() {
@@ -50,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
             StudyTrackerTheme {
 
+                // TODO Must remove the following condition and rely on the NavHost (Navigation Components 3)
                 var showAddScreen by remember {
                     mutableStateOf(false)
                 }
@@ -57,35 +57,25 @@ class MainActivity : ComponentActivity() {
                 if (showAddScreen) {
 
                     AddTopicScreen(
-
                         onSave = { title, note ->
-
-                            println("Title: $title")
-
-                            println("Note: $note")
-
+                            // TODO search about Log.d to print anything at the logCat instead using the Println
+                            Log.d(
+                                "This is a Test Tag",
+                                "this is the title $title and this is the note $note"
+                            )
                             showAddScreen = false
-
                         },
-
                         onBack = {
-
                             showAddScreen = false
-
                         }
-
                     )
 
                 } else {
 
                     StudyTrackerScreen(
-
                         onAddClick = {
-
                             showAddScreen = true
-
                         }
-
                     )
 
                 }
@@ -97,10 +87,6 @@ class MainActivity : ComponentActivity() {
     }
 
 }
-
-
-
-
 
 @Composable
 fun TopicCard(topic: Topic) {
@@ -175,16 +161,8 @@ fun TopicCard(topic: Topic) {
 
 }
 
-
-
-
-
 @Composable
-fun StudyTrackerScreen(
-
-    onAddClick: () -> Unit
-
-) {
+fun StudyTrackerScreen(onAddClick: () -> Unit) {
 
     Scaffold(
 
@@ -293,151 +271,117 @@ fun StudyTrackerScreen(
 
 }
 
-
-
-
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTopicScreen(
-
     onSave: (String, String) -> Unit,
-
     onBack: () -> Unit
-
 ) {
 
     var title by remember {
-
         mutableStateOf("")
-
     }
-
 
     var note by remember {
-
         mutableStateOf("")
-
     }
+// TODO After you have NavHos you must create a new file for each screen (Home + AddTopic)
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "Add New Topic",
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                },
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBack
+                    ) {
+                        Icon(
+                            // TODO (plz search about the `AutoMirrored` to know what it is?)
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Back",
+                            tint = Color.Black,
+                        )
 
-
-    Column(
-
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-
-    ) {
-
-        TextButton(
-
-            onClick = onBack
-
-        ) {
-
-            Text("Back")
-
-        }
-
-
-        Text(
-
-            text = "Add New Topic",
-
-            fontSize = 26.sp,
-
-            fontWeight = FontWeight.Bold
-
-        )
-
-
-        Text(
-
-            text = "Topic Title",
-
-            fontSize = 18.sp,
-
-            fontWeight = FontWeight.Medium
-
-        )
-
-
-        OutlinedTextField(
-
-            value = title,
-
-            onValueChange = {
-
-                title = it
-
-            },
-
-            label = {
-
-                Text("Enter topic title")
-
-            },
-
-            modifier = Modifier.fillMaxWidth()
-
-        )
-
-
-        Text(
-
-            text = "Topic Note",
-
-            fontSize = 18.sp,
-
-            fontWeight = FontWeight.Medium
-
-        )
-
-
-        OutlinedTextField(
-
-            value = note,
-
-            onValueChange = {
-
-                note = it
-
-            },
-
-            label = {
-
-                Text("Write a short note")
-
-            },
-
-            modifier = Modifier.fillMaxWidth(),
-
-            minLines = 3
-
-        )
-
-
-        Button(
-
-            onClick = {
-
-                if (title.isNotBlank()) {
-
-                    onSave(title, note)
-
+                        Text(
+                            text = "Back",
+                            color = Color.Black
+                        )
+                    }
                 }
-
-            },
-
-            modifier = Modifier.fillMaxWidth()
+            )
+        }
+    ) { innerPadding ->
+        // TODO Here you must use the Navigation Component to navigate between the screens instead of using if connection
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
 
         ) {
+            OutlinedTextField(
+                value = title,
 
-            Text("Save Topic")
+                onValueChange = {
+                    title = it
+                },
+
+                label = {
+                    Text("Enter topic title")
+                },
+
+                modifier = Modifier.fillMaxWidth()
+
+            )
+
+            Text(
+                text = "Topic Note",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium
+            )
+
+            OutlinedTextField(
+
+                value = note,
+
+                onValueChange = {
+                    note = it
+                },
+
+                label = {
+                    Text("Write a short note")
+                },
+
+                modifier = Modifier.fillMaxWidth(),
+
+                minLines = 3
+
+            )
+
+            Button(
+
+                onClick = {
+
+                    if (title.isNotBlank()) {
+                        onSave(title, note)
+                    }
+
+                },
+
+                modifier = Modifier.fillMaxWidth()
+
+            ) {
+
+                Text("Save Topic")
+
+            }
 
         }
-
     }
-
 }
