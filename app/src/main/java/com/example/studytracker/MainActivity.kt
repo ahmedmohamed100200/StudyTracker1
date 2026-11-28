@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +16,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -27,106 +38,406 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studytracker.ui.theme.StudyTrackerTheme
 
+
+lateinit var verticalArrangement: Arrangement.HorizontalOrVertical
+
+data class Topic(val title: String, val isDone: Boolean, val description: String)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
 
-            StudyTrackerTheme() { }
+            StudyTrackerTheme {
 
-            StudyTrackerScreen()
+                var showAddScreen by remember {
+                    mutableStateOf(false)
+                }
+
+                if (showAddScreen) {
+
+                    AddTopicScreen(
+
+                        onSave = { title, note ->
+
+                            println("Title: $title")
+
+                            println("Note: $note")
+
+                            showAddScreen = false
+
+                        },
+
+                        onBack = {
+
+                            showAddScreen = false
+
+                        }
+
+                    )
+
+                } else {
+
+                    StudyTrackerScreen(
+
+                        onAddClick = {
+
+                            showAddScreen = true
+
+                        }
+
+                    )
+
+                }
+
+            }
+
         }
+
     }
+
 }
 
-// التاسك التاني
+
+
+
+
 @Composable
-fun TopicCard(topic: String) {
+fun TopicCard(topic: Topic) {
+
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(color = Color.Cyan)
-            .padding(16.dp)
+
+        modifier = Modifier.fillMaxWidth(),
+
+        colors = CardDefaults.cardColors(
+
+            containerColor = Color.Cyan
+
+        )
 
     ) {
 
         Column(
+
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
+
         ) {
 
-            Text(text =topic , fontSize = 20.sp, fontWeight = FontWeight.Bold)
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-
             Text(
-                text = "Done",
-                color = Color(0xFF2E7D32),
-                fontSize = 14.sp,
+
+                text = topic.title,
+
+                fontSize = 20.sp,
+
                 fontWeight = FontWeight.Bold
+
             )
-            Spacer(modifier = Modifier.height(8.dp))
+
+            Spacer(
+
+                modifier = Modifier.height(8.dp)
+
+            )
 
             Text(
-                text = "Learn Kotlin variables and functions",
+
+                text = if (topic.isDone) "Done" else "Not Done",
+
+                color = Color(0xFF2E7D32),
+
                 fontSize = 14.sp,
-                color = Color.Gray
+
+                fontWeight = FontWeight.Bold
+
             )
+
+            Spacer(
+
+                modifier = Modifier.height(8.dp)
+
+            )
+
+            Text(
+
+                text = topic.description,
+
+                fontSize = 14.sp,
+
+                color = Color.Gray
+
+            )
+
         }
 
     }
 
-
 }
 
-//التاسك التالت
+
 
 
 
 @Composable
-fun StudyTrackerScreen() {
+fun StudyTrackerScreen(
+
+    onAddClick: () -> Unit
+
+) {
 
     Scaffold(
-        modifier = Modifier.fillMaxSize()
+
+        modifier = Modifier.fillMaxSize(),
+
+        floatingActionButton = {
+
+            FloatingActionButton(
+
+                onClick = onAddClick
+
+            ) {
+
+                Text(
+
+                    text = "+",
+
+                    fontSize = 24.sp
+
+                )
+
+            }
+
+        }
+
     ) { innerPadding ->
 
         val topics = listOf(
-            "Kotlin Basics",
-            "Jetpack Compose",
-            "Kotlin OOP",
-            "Android Development",
-            "Functions in Kotlin"
+
+            Topic(
+                "Kotlin Basics",
+                true,
+                "Learn Kotlin variables and functions"
+            ),
+
+            Topic(
+                "Jetpack Compose",
+                false,
+                "Learn how to build UI"
+            ),
+
+            Topic(
+                "Kotlin OOP",
+                true,
+                "Learn classes and inheritance"
+            ),
+
+            Topic(
+                "Android Development",
+                true,
+                "Learn Android development"
+            ),
+
+            Topic(
+                "Functions in Kotlin",
+                true,
+                "Learn Kotlin functions"
+            )
+
         )
 
+
         Column(
+
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
+
         ) {
 
             Text(
+
                 text = "Study Tracker",
+
                 fontSize = 26.sp,
+
                 fontWeight = FontWeight.Bold
+
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(
 
-            LazyColumn {
+                modifier = Modifier.height(16.dp)
+
+            )
+
+
+            LazyColumn(
+
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+
+            ) {
 
                 items(topics) { topic ->
 
                     TopicCard(topic = topic)
 
-                    Spacer(
-                        modifier = Modifier.height(12.dp)
-                    )
                 }
+
             }
+
         }
+
     }
+
+}
+
+
+
+
+
+@Composable
+fun AddTopicScreen(
+
+    onSave: (String, String) -> Unit,
+
+    onBack: () -> Unit
+
+) {
+
+    var title by remember {
+
+        mutableStateOf("")
+
+    }
+
+
+    var note by remember {
+
+        mutableStateOf("")
+
+    }
+
+
+    Column(
+
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+
+    ) {
+
+        TextButton(
+
+            onClick = onBack
+
+        ) {
+
+            Text("Back")
+
+        }
+
+
+        Text(
+
+            text = "Add New Topic",
+
+            fontSize = 26.sp,
+
+            fontWeight = FontWeight.Bold
+
+        )
+
+
+        Text(
+
+            text = "Topic Title",
+
+            fontSize = 18.sp,
+
+            fontWeight = FontWeight.Medium
+
+        )
+
+
+        OutlinedTextField(
+
+            value = title,
+
+            onValueChange = {
+
+                title = it
+
+            },
+
+            label = {
+
+                Text("Enter topic title")
+
+            },
+
+            modifier = Modifier.fillMaxWidth()
+
+        )
+
+
+        Text(
+
+            text = "Topic Note",
+
+            fontSize = 18.sp,
+
+            fontWeight = FontWeight.Medium
+
+        )
+
+
+        OutlinedTextField(
+
+            value = note,
+
+            onValueChange = {
+
+                note = it
+
+            },
+
+            label = {
+
+                Text("Write a short note")
+
+            },
+
+            modifier = Modifier.fillMaxWidth(),
+
+            minLines = 3
+
+        )
+
+
+        Button(
+
+            onClick = {
+
+                if (title.isNotBlank()) {
+
+                    onSave(title, note)
+
+                }
+
+            },
+
+            modifier = Modifier.fillMaxWidth()
+
+        ) {
+
+            Text("Save Topic")
+
+        }
+
+    }
+
 }
