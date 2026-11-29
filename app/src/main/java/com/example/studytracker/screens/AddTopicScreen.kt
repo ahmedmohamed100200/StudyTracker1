@@ -27,7 +27,6 @@ fun AddTopicScreen(
     onSave: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
-
     var title by remember {
         mutableStateOf("")
     }
@@ -35,33 +34,32 @@ fun AddTopicScreen(
     var note by remember {
         mutableStateOf("")
     }
+
+    var isSaving by remember {
+        mutableStateOf(false)
+    }
+
     Scaffold(
         topBar = {
             AddTopicTopBar(onBack)
         }
     ) { innerPadding ->
-        // TODO Here you must use the Navigation Component to navigate between the screens instead of using if connection
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
-
         ) {
             OutlinedTextField(
                 value = title,
-
                 onValueChange = {
                     title = it
                 },
-
                 label = {
                     Text("Enter topic title")
                 },
-
                 modifier = Modifier.fillMaxWidth()
-
             )
 
             Text(
@@ -71,41 +69,29 @@ fun AddTopicScreen(
             )
 
             OutlinedTextField(
-
                 value = note,
-
                 onValueChange = {
                     note = it
                 },
-
                 label = {
                     Text("Write a short note")
                 },
-
                 modifier = Modifier.fillMaxWidth(),
-
                 minLines = 3
-
             )
 
             Button(
-
                 onClick = {
-
-                    if (title.isNotBlank()) {
+                    if (!isSaving && title.isNotBlank()) {
+                        isSaving = true
                         onSave(title, note)
                     }
-
                 },
-
+                enabled = !isSaving,
                 modifier = Modifier.fillMaxWidth()
-
             ) {
-
                 Text("Save Topic")
-
             }
-
         }
     }
 }
