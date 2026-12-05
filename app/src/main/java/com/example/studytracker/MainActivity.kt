@@ -1,266 +1,52 @@
 package com.example.studytracker
 
-
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studytracker.screens.AddTopicScreen
+import com.example.studytracker.screens.HomeScreen
 import com.example.studytracker.ui.theme.StudyTrackerTheme
+import com.example.studytracker.viewmodel.TopicViewModel
 
-data class Topic(val title: String, val isDone: Boolean, val description: String)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-
             StudyTrackerTheme {
+                val topicViewModel: TopicViewModel = viewModel()
+                val topics by topicViewModel.topics.collectAsStateWithLifecycle()
 
-                // TODO Must remove the following condition and rely on the NavHost (Navigation Components 3)
                 var showAddScreen by remember {
-                    mutableStateOf(false)
+                    mutableStateOf(value = false)
                 }
 
                 if (showAddScreen) {
-
                     AddTopicScreen(
                         onSave = { title, note ->
-                            // TODO search about Log.d to print anything at the logCat instead using the Println
-                            Log.d(
-                                "This is a Test Tag",
-                                "this is the title $title and this is the note $note"
-                            )
+                            topicViewModel.addTopic(title, note)
                             showAddScreen = false
                         },
                         onBack = {
                             showAddScreen = false
-                        }
+                        },
                     )
-
                 } else {
-
-                    StudyTrackerScreen(
+                    HomeScreen(
+                        topics = topics,
                         onAddClick = {
                             showAddScreen = true
-                        }
+                        },
                     )
-
                 }
-
             }
-
         }
-
     }
-
 }
-
-@Composable
-fun TopicCard(topic: Topic) {
-
-    Card(
-
-        modifier = Modifier.fillMaxWidth(),
-
-        colors = CardDefaults.cardColors(
-
-            containerColor = Color.Cyan
-
-        )
-
-    ) {
-
-        Column(
-
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-
-        ) {
-
-            Text(
-
-                text = topic.title,
-
-                fontSize = 20.sp,
-
-                fontWeight = FontWeight.Bold
-
-            )
-
-            Spacer(
-
-                modifier = Modifier.height(8.dp)
-
-            )
-
-            Text(
-
-                text = if (topic.isDone) "Done" else "Not Done",
-
-                color = Color(0xFF2E7D32),
-
-                fontSize = 14.sp,
-
-                fontWeight = FontWeight.Bold
-
-            )
-
-            Spacer(
-
-                modifier = Modifier.height(8.dp)
-
-            )
-
-            Text(
-
-                text = topic.description,
-
-                fontSize = 14.sp,
-
-                color = Color.Gray
-
-            )
-
-        }
-
-    }
-
-}
-
-@Composable
-fun StudyTrackerScreen(onAddClick: () -> Unit) {
-
-    Scaffold(
-
-        modifier = Modifier.fillMaxSize(),
-
-        floatingActionButton = {
-
-            FloatingActionButton(
-
-                onClick = onAddClick
-
-            ) {
-
-                Text(
-
-                    text = "+",
-
-                    fontSize = 24.sp
-
-                )
-
-            }
-
-        }
-
-    ) { innerPadding ->
-
-        val topics = listOf(
-
-            Topic(
-                "Kotlin Basics",
-                true,
-                "Learn Kotlin variables and functions"
-            ),
-
-            Topic(
-                "Jetpack Compose",
-                false,
-                "Learn how to build UI"
-            ),
-
-            Topic(
-                "Kotlin OOP",
-                true,
-                "Learn classes and inheritance"
-            ),
-
-            Topic(
-                "Android Development",
-                true,
-                "Learn Android development"
-            ),
-
-            Topic(
-                "Functions in Kotlin",
-                true,
-                "Learn Kotlin functions"
-            )
-
-        )
-
-
-        Column(
-
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
-
-        ) {
-
-            Text(
-
-                text = "Study Tracker",
-
-                fontSize = 26.sp,
-
-                fontWeight = FontWeight.Bold
-
-            )
-
-            Spacer(
-
-                modifier = Modifier.height(16.dp)
-
-            )
-
-
-            LazyColumn(
-
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-
-            ) {
-
-                items(topics) { topic ->
-
-                    TopicCard(topic = topic)
-
-                }
-
-            }
-
-        }
-
-    }
-
-}
-
