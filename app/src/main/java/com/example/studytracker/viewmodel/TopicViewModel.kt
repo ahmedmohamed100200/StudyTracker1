@@ -5,6 +5,7 @@ import com.example.studytracker.model.Topic
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class TopicViewModel : ViewModel() {
 
@@ -13,39 +14,41 @@ class TopicViewModel : ViewModel() {
             Topic(
                 title = "Kotlin Basics",
                 isDone = true,
-                description = "Learn Kotlin variables and functions",
+                note = "Learn Kotlin variables and functions",
             ),
             Topic(
                 title = "Jetpack Compose",
                 isDone = false,
-                description = "Learn how to build UI",
+                note = "Learn how to build UI",
             ),
             Topic(
                 title = "Kotlin OOP",
                 isDone = true,
-                description = "Learn classes and inheritance",
+                note = "Learn classes and inheritance",
             ),
             Topic(
                 title = "Android Development",
                 isDone = true,
-                description = "Learn Android development",
+                note = "Learn Android development",
             ),
             Topic(
                 title = "Functions in Kotlin",
                 isDone = true,
-                description = "Learn Kotlin functions",
+                note = "Learn Kotlin functions",
             ),
         ),
     )
 
     val topics: StateFlow<List<Topic>> = _topics.asStateFlow()
 
-    fun addTopic(title: String, description: String) {
+    fun addTopic(title: String, note: String) {
         val newTopic = Topic(
             title = title,
             isDone = false,
-            description = description,
+            note = note,
         )
-        _topics.value += newTopic
+        _topics.update { currentTopics ->
+            currentTopics + newTopic
+        }
     }
 }
