@@ -53,7 +53,7 @@ fun HomeScreen(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(topics) { topic ->
+                items(topics, key = { it.id }) { topic ->
                     TopicCard(topic = topic)
                 }
             }
@@ -92,7 +92,7 @@ fun TopicCard(topic: Topic) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = topic.description,
+                text = topic.note,
                 fontSize = 14.sp,
                 color = Color.Gray,
             )
