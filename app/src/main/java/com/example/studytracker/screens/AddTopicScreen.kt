@@ -25,9 +25,8 @@ import com.example.studytracker.components.AddTopicTopBar
 @Composable
 fun AddTopicScreen(
     onSave: (String, String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
-
     var title by remember {
         mutableStateOf("")
     }
@@ -38,74 +37,54 @@ fun AddTopicScreen(
     Scaffold(
         topBar = {
             AddTopicTopBar(onBack)
-        }
+        },
     ) { innerPadding ->
-        // TODO Here you must use the Navigation Component to navigate between the screens instead of using if connection
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             OutlinedTextField(
                 value = title,
-
                 onValueChange = {
                     title = it
                 },
-
                 label = {
                     Text("Enter topic title")
                 },
-
-                modifier = Modifier.fillMaxWidth()
-
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
                 text = "Topic Note",
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
             )
 
             OutlinedTextField(
-
                 value = note,
-
                 onValueChange = {
                     note = it
                 },
-
                 label = {
                     Text("Write a short note")
                 },
-
                 modifier = Modifier.fillMaxWidth(),
-
-                minLines = 3
-
+                minLines = 3,
             )
 
             Button(
-
                 onClick = {
-
                     if (title.isNotBlank()) {
                         onSave(title, note)
                     }
-
                 },
-
-                modifier = Modifier.fillMaxWidth()
-
+                modifier = Modifier.fillMaxWidth(),
             ) {
-
                 Text("Save Topic")
-
             }
-
         }
     }
 }
