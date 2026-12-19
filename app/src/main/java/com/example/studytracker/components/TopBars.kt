@@ -20,15 +20,14 @@ fun AddTopicTopBar(onBack: () -> Unit) {
             Text(
                 text = "Add New Topic",
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = Color.Black,
             )
         },
         navigationIcon = {
             TextButton(
-                onClick = onBack
+                onClick = onBack,
             ) {
                 Icon(
-                    // TODO (plz search about the `AutoMirrored` to know what it is?)
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = "Back",
                     tint = Color.Black,
@@ -36,10 +35,10 @@ fun AddTopicTopBar(onBack: () -> Unit) {
 
                 Text(
                     text = "Back",
-                    color = Color.Black
+                    color = Color.Black,
                 )
             }
-        }
+        },
     )
 }
 
@@ -50,8 +49,37 @@ fun HomeTopBar() {
             Text(
                 text = "Study Tracker",
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = Color.Black,
             )
-        }
+        },
+    )
+}
+
+@Composable
+fun TopicDetailsTopBar(onBack: () -> Unit) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = "Topic Details",
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+            )
+        },
+        navigationIcon = {
+            TextButton(
+                onClick = onBack,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "Back",
+                    tint = Color.Black,
+                )
+
+                Text(
+                    text = "Back",
+                    color = Color.Black,
+                )
+            }
+        },
     )
 }

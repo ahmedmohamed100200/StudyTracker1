@@ -40,6 +40,10 @@ class TopicViewModel : ViewModel() {
 
     val topics: StateFlow<List<Topic>> = _topics.asStateFlow()
 
+    fun getTopicById(id: String): Topic? {
+        return _topics.value.find { it.id == id }
+    }
+
     fun addTopic(title: String, description: String) {
         val newTopic = Topic(
             title = title,
