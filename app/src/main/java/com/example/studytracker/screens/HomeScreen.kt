@@ -1,5 +1,6 @@
 package com.example.studytracker.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import com.example.studytracker.model.Topic
 fun HomeScreen(
     topics: List<Topic>,
     onAddClick: () -> Unit,
+    onTopicClick: (String) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -53,8 +55,11 @@ fun HomeScreen(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(topics) { topic ->
-                    TopicCard(topic = topic)
+                items(topics, key = { it.id }) { topic ->
+                    TopicCard(
+                        topic = topic,
+                        onClick = { onTopicClick(topic.id) },
+                    )
                 }
             }
         }
@@ -62,9 +67,14 @@ fun HomeScreen(
 }
 
 @Composable
-fun TopicCard(topic: Topic) {
+fun TopicCard(
+    topic: Topic,
+    onClick: () -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = Color.Cyan,
         ),

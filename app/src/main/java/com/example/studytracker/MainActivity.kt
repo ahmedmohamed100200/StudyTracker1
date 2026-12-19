@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studytracker.screens.AddTopicScreen
 import com.example.studytracker.screens.HomeScreen
+import com.example.studytracker.screens.TopicDetailsScreen
 import com.example.studytracker.ui.theme.StudyTrackerTheme
 import com.example.studytracker.viewmodel.TopicViewModel
 
@@ -24,11 +25,23 @@ class MainActivity : ComponentActivity() {
                 val topicViewModel: TopicViewModel = viewModel()
                 val topics by topicViewModel.topics.collectAsStateWithLifecycle()
 
+                var selectedTopicId by remember {
+                    mutableStateOf<String?>(null)
+                }
+
                 var showAddScreen by remember {
                     mutableStateOf(value = false)
                 }
 
-                if (showAddScreen) {
+                if (selectedTopicId != null) {
+                    val topic = topicViewModel.getTopicById(selectedTopicId!!)
+                    TopicDetailsScreen(
+                        topic = topic,
+                        onBack = {
+                            selectedTopicId = null
+                        },
+                    )
+                } else if (showAddScreen) {
                     AddTopicScreen(
                         onSave = { title, note ->
                             topicViewModel.addTopic(title, note)
@@ -43,6 +56,9 @@ class MainActivity : ComponentActivity() {
                         topics = topics,
                         onAddClick = {
                             showAddScreen = true
+                        },
+                        onTopicClick = { topicId ->
+                            selectedTopicId = topicId
                         },
                     )
                 }
