@@ -27,6 +27,10 @@ class TopicViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun getTopicById(id: String): Topic? {
+        return topics.value.find { it.id == id }
+    }
+
     fun addTopic(title: String, note: String) {
         viewModelScope.launch {
             repository.addTopic(title, note)
