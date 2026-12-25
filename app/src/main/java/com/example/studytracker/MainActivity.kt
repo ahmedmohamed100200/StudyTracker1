@@ -37,6 +37,13 @@ class MainActivity : ComponentActivity() {
                     val topic = topicViewModel.getTopicById(selectedTopicId!!)
                     TopicDetailsScreen(
                         topic = topic,
+                        onToggleDone = { topicToToggle ->
+                            topicViewModel.toggleTopicDone(topicToToggle)
+                        },
+                        onDeleteTopic = { topicToDelete ->
+                            topicViewModel.deleteTopic(topicToDelete)
+                            selectedTopicId = null
+                        },
                         onBack = {
                             selectedTopicId = null
                         },

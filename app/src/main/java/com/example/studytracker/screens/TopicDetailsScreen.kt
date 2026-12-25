@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,10 +27,17 @@ import com.example.studytracker.model.Topic
 fun TopicDetailsScreen(
     topic: Topic?,
     onBack: () -> Unit,
+    onToggleDone: ((Topic) -> Unit)? = null,
+    onDeleteTopic: ((Topic) -> Unit)? = null,
 ) {
     Scaffold(
         topBar = {
-            TopicDetailsTopBar(onBack = onBack)
+            TopicDetailsTopBar(
+                onBack = onBack,
+                onDelete = if (topic != null && onDeleteTopic != null) {
+                    { onDeleteTopic(topic) }
+                } else null,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -79,10 +88,33 @@ fun TopicDetailsScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = topic.description,
+                            text = topic.note,
                             fontSize = 16.sp,
                             color = Color.Gray,
                         )
+                    }
+                }
+
+                if (onToggleDone != null) {
+                    OutlinedButton(
+                        onClick = { onToggleDone(topic) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = if (topic.isDone) "Mark as Not Done" else "Mark as Done",
+                        )
+                    }
+                }
+
+                if (onDeleteTopic != null) {
+                    Button(
+                        onClick = { onDeleteTopic(topic) },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Red,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Delete Topic")
                     }
                 }
             }

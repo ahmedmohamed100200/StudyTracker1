@@ -4,9 +4,11 @@ package com.example.studytracker.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,7 +58,10 @@ fun HomeTopBar() {
 }
 
 @Composable
-fun TopicDetailsTopBar(onBack: () -> Unit) {
+fun TopicDetailsTopBar(
+    onBack: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+) {
     CenterAlignedTopAppBar(
         title = {
             Text(
@@ -79,6 +84,17 @@ fun TopicDetailsTopBar(onBack: () -> Unit) {
                     text = "Back",
                     color = Color.Black,
                 )
+            }
+        },
+        actions = {
+            onDelete?.let { action ->
+                IconButton(onClick = action) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Topic",
+                        tint = Color.Red,
+                    )
+                }
             }
         },
     )

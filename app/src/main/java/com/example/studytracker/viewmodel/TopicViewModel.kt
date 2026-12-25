@@ -36,4 +36,22 @@ class TopicViewModel(application: Application) : AndroidViewModel(application) {
             repository.addTopic(title, note)
         }
     }
+
+    fun toggleTopicDone(topic: Topic) {
+        viewModelScope.launch {
+            repository.toggleTopicDone(topic)
+        }
+    }
+
+    fun deleteTopic(topic: Topic) {
+        viewModelScope.launch {
+            repository.deleteTopic(topic)
+        }
+    }
+
+    fun deleteTopicById(id: String) {
+        viewModelScope.launch {
+            repository.deleteTopicById(id)
+        }
+    }
 }

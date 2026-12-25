@@ -26,4 +26,21 @@ class TopicRepository(private val topicDao: TopicDao) {
         )
         topicDao.insertTopic(entity)
     }
+
+    suspend fun updateTopic(topic: Topic) {
+        topicDao.updateTopic(topic.toEntity())
+    }
+
+    suspend fun toggleTopicDone(topic: Topic) {
+        val updatedTopic = topic.copy(isDone = !topic.isDone)
+        topicDao.updateTopic(updatedTopic.toEntity())
+    }
+
+    suspend fun deleteTopic(topic: Topic) {
+        topicDao.deleteTopic(topic.toEntity())
+    }
+
+    suspend fun deleteTopicById(id: String) {
+        topicDao.deleteTopicById(id)
+    }
 }
