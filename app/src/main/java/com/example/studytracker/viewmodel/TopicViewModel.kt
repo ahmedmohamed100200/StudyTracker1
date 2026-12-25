@@ -1,51 +1,57 @@
 package com.example.studytracker.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.studytracker.data.local.StudyDatabase
+import com.example.studytracker.data.repository.TopicRepository
 import com.example.studytracker.model.Topic
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class TopicViewModel : ViewModel() {
+class TopicViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _topics = MutableStateFlow(
-        listOf(
-            Topic(
-                title = "Kotlin Basics",
-                isDone = true,
-                description = "Learn Kotlin variables and functions",
-            ),
-            Topic(
-                title = "Jetpack Compose",
-                isDone = false,
-                description = "Learn how to build UI",
-            ),
-            Topic(
-                title = "Kotlin OOP",
-                isDone = true,
-                description = "Learn classes and inheritance",
-            ),
-            Topic(
-                title = "Android Development",
-                isDone = true,
-                description = "Learn Android development",
-            ),
-            Topic(
-                title = "Functions in Kotlin",
-                isDone = true,
-                description = "Learn Kotlin functions",
-            ),
-        ),
-    )
+    private val repository: TopicRepository
 
-    val topics: StateFlow<List<Topic>> = _topics.asStateFlow()
+    val topics: StateFlow<List<Topic>>
 
-    fun addTopic(title: String, description: String) {
-        val newTopic = Topic(
-            title = title,
-            isDone = false,
-            description = description,
+    init {
+        val topicDao = StudyDatabase.getInstance(application).topicDao()
+        repository = TopicRepository(topicDao)
+        topics = repository.allTopics.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList(),
         )
-        _topics.value += newTopic
+    }
+
+    fun getTopicById(id: String): Topic? {
+        return topics.value.find { it.id == id }
+    }
+
+    fun addTopic(title: String, note: String) {
+        viewModelScope.launch {
+            repository.addTopic(title, note)
+        }
+    }
+
+    fun toggleTopicDone(topic: Topic) {
+        viewModelScope.launch {
+            repository.toggleTopicDone(topic)
+        }
+    }
+
+    fun deleteTopic(topic: Topic) {
+        viewModelScope.launch {
+            repository.deleteTopic(topic)
+        }
+    }
+
+    fun deleteTopicById(id: String) {
+        viewModelScope.launch {
+            repository.deleteTopicById(id)
+        }
     }
 }

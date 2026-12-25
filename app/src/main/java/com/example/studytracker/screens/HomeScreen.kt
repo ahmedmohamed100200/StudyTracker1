@@ -1,6 +1,8 @@
 package com.example.studytracker.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +17,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +30,7 @@ import com.example.studytracker.model.Topic
 fun HomeScreen(
     topics: List<Topic>,
     onAddClick: () -> Unit,
+    onTopicClick: (String) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -44,17 +48,37 @@ fun HomeScreen(
             }
         },
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp),
-        ) {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+        if (topics.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                items(topics) { topic ->
-                    TopicCard(topic = topic)
+                Text(
+                    text = "No topics yet. Add your first topic!",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Gray,
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp),
+            ) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(topics, key = { it.id }) { topic ->
+                        TopicCard(
+                            topic = topic,
+                            onClick = { onTopicClick(topic.id) },
+                        )
+                    }
                 }
             }
         }
@@ -62,9 +86,14 @@ fun HomeScreen(
 }
 
 @Composable
-fun TopicCard(topic: Topic) {
+fun TopicCard(
+    topic: Topic,
+    onClick: () -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = Color.Cyan,
         ),
@@ -92,7 +121,7 @@ fun TopicCard(topic: Topic) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = topic.description,
+                text = topic.note,
                 fontSize = 14.sp,
                 color = Color.Gray,
             )
